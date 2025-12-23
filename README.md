@@ -47,10 +47,13 @@ The difference between these two views proves that content is streamed as HTML a
 ```bash
 # Watch the response stream in real-time
 # You'll see the initial HTML immediately, then more content after 1s and 3s
-curl -N http://localhost:5173/
-
-# Or with timing information
-curl -N -w "\nTotal time: %{time_total}s\n" http://localhost:5173/
+curl -sS -N \
+  --http1.1 \
+  -H 'Accept-Encoding: identity' \
+  -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+  --trace-time \
+  --trace-ascii \
+  - http://localhost:5173/ | stdbuf -o0 awk '{ print strftime("%H:%M:%S"), $0; fflush(); }'
 ```
 
 With `-N` (no buffer), you can observe:
